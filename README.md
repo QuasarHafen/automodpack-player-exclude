@@ -1,3 +1,5 @@
+> **Fork notice:** This is a fork of [Skidamek/AutoModpack](https://github.com/Skidamek/AutoModpack) (LGPL-3.0) based on the `v5.0.0-rc.7` release, with one added server-side feature, **Player Exclude**: players listed by UUID in `player-exclude-uuids` of `server.conf` skip the modpack sync. See [README-PLAYER-EXCLUDE.md](README-PLAYER-EXCLUDE.md) (German). Everything below is the original README.
+
 
 **AutoModpack** is a Minecraft modification designed to **improve your private server modpack management**. Say goodbye to the days of
 struggling to get everyone on the same version! This mod **automatically synchronizes** players with the server's modpack, making playing with friends incredibly smooth and hassle-free.
