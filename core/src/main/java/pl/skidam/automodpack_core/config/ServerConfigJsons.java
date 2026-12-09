@@ -1,5 +1,6 @@
 package pl.skidam.automodpack_core.config;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -36,6 +37,8 @@ public class ServerConfigJsons {
 		public boolean exportHttpIncludeAll = false;
 		public boolean selfUpdater = false;
 		public boolean advertiseVersionsToSync = true;
+		// Player Exclude: raw [player-exclude] uuids strings, kept as written; auth.PlayerExcludeList parses them
+		public List<String> playerExcludeUuids = new ArrayList<>();
 	}
 
 	/**

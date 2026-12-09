@@ -192,7 +192,12 @@ public final class TomlConfigs {
 					(c, v) -> c.exportHttpDirectory = v, c -> c.exportHttpDirectory),
 			boolField(
 					SERVER_DEFAULTS, "export-http", "include-all", camel("exportHttpIncludeAll"), null,
-					(c, v) -> c.exportHttpIncludeAll = v, c -> c.exportHttpIncludeAll));
+					(c, v) -> c.exportHttpIncludeAll = v, c -> c.exportHttpIncludeAll),
+			// Player Exclude: kept raw (no normalizer) so admin comments and invalid entries survive saves
+			listField(
+					SERVER_DEFAULTS, "player-exclude", "uuids", NO_LEGACY,
+					"Player UUIDs (with dashes) that never get the modpack: no sync, no download secret, no kick for a missing AutoModpack. Whitelist, bans and registry sync still apply. Example: uuids = [\"069a79f4-44e9-4726-a5be-fca90e38aaf5\"] # name as a comment only",
+					(c, v) -> c.playerExcludeUuids = v, c -> c.playerExcludeUuids, null));
 
 	private static final List<Row<ClientConfigFieldsV3>> CLIENT_FIELDS = List.of(
 			boolField(

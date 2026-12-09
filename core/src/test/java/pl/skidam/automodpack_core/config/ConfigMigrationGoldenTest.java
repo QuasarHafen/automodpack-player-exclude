@@ -344,6 +344,10 @@ class ConfigMigrationGoldenTest {
 			[export-http]
 			directory = "export"
 			include-all = true
+
+			[player-exclude]
+			# Player UUIDs (with dashes) that never get the modpack: no sync, no download secret, no kick for a missing AutoModpack. Whitelist, bans and registry sync still apply. Example: uuids = ["069a79f4-44e9-4726-a5be-fca90e38aaf5"] # name as a comment only
+			uuids = []
 			""";
 
 	private static final String V4_CLIENT_TOML = """
@@ -417,6 +421,10 @@ class ConfigMigrationGoldenTest {
 			[export-http]
 			directory = "export"
 			include-all = true
+
+			[player-exclude]
+			# Player UUIDs (with dashes) that never get the modpack: no sync, no download secret, no kick for a missing AutoModpack. Whitelist, bans and registry sync still apply. Example: uuids = ["069a79f4-44e9-4726-a5be-fca90e38aaf5"] # name as a comment only
+			uuids = []
 			""";
 
 	private static final String V5_CLIENT_TOML = """
@@ -497,5 +505,9 @@ class ConfigMigrationGoldenTest {
 			[export-http]
 			directory = ""
 			include-all = false
+
+			[player-exclude]
+			# Player UUIDs (with dashes) that never get the modpack: no sync, no download secret, no kick for a missing AutoModpack. Whitelist, bans and registry sync still apply. Example: uuids = ["069a79f4-44e9-4726-a5be-fca90e38aaf5"] # name as a comment only
+			uuids = []
 			""";
 }
