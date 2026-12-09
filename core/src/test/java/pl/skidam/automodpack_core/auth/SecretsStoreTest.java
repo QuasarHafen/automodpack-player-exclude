@@ -107,6 +107,31 @@ class SecretsStoreTest {
 		assertEquals(1, persistedSecrets(Files.readString(secretsFile())).size());
 	}
 
+	// Player Exclude: covers the backported removeByPlayer (upstream 44b3ef06)
+	@Test
+	void removingByPlayerRevokesOnlyThatPlayersSecretOnEveryNode() throws Exception {
+		SecretsStore.SecretsCache nodeA = new SecretsStore.SecretsCache(secretsFile());
+		SecretsStore.SecretsCache nodeB = new SecretsStore.SecretsCache(secretsFile());
+		String alice = playerId();
+		String bob = playerId();
+		nodeA.save(alice, new Secrets.Secret("alice-secret", now()), "alice");
+		nodeA.save(bob, new Secrets.Secret("bob-secret", now()), "bob");
+		assertNotNull(nodeB.bySecret("alice-secret"));
+
+		nodeA.removeByPlayer(alice);
+
+		assertNull(nodeA.bySecret("alice-secret"));
+		assertNotNull(nodeA.bySecret("bob-secret"));
+		assertEquals(1, persistedSecrets(Files.readString(secretsFile())).size());
+		assertNull(new SecretsStore.SecretsCache(secretsFile()).bySecret("alice-secret"));
+
+		String before = Files.readString(secretsFile());
+		nodeA.removeByPlayer(playerId());
+		nodeA.removeByPlayer(null);
+		nodeA.removeByPlayer(" ");
+		assertEquals(before, Files.readString(secretsFile()), "an unknown, null or blank player id must not rewrite the document");
+	}
+
 	private Path secretsFile() {
 		return temporaryDirectory.resolve("secrets.json");
 	}
