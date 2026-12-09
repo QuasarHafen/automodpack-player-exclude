@@ -1,6 +1,7 @@
 package pl.skidam.automodpack_core.config;
 
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -91,6 +92,10 @@ public class ServerConfigJsons {
 		@ReconfConfigs.Comment("tell clients the pack Minecraft and loader versions")
 		@SerializedName("advertise-versions-to-sync")
 		public boolean advertiseVersionsToSync = true;
+		// Player Exclude: raw strings, kept as written; auth.PlayerExcludeList parses them
+		@ReconfConfigs.Comment("player UUIDs (with dashes) that never get the modpack: no sync, no download secret, no kick for a missing AutoModpack. Whitelist, bans and registry sync still apply. Example: player-exclude-uuids: [\"069a79f4-44e9-4726-a5be-fca90e38aaf5\"]")
+		@SerializedName("player-exclude-uuids")
+		public List<String> playerExcludeUuids = new ArrayList<>();
 	}
 
 	/**
