@@ -30,6 +30,7 @@ import io.netty.handler.timeout.IdleStateHandler;
 import io.netty.handler.traffic.GlobalTrafficShapingHandler;
 import io.netty.util.AttributeKey;
 
+import pl.skidam.automodpack_core.auth.PlayerExcludeList;
 import pl.skidam.automodpack_core.modpack.generation.GenerationHosting;
 import pl.skidam.automodpack_core.protocol.ModpackConnectionMode;
 import pl.skidam.automodpack_core.protocol.NetUtils;
@@ -178,6 +179,8 @@ public class NettyServer {
 		}
 		// The first client after a restart must not pay the document hashes on the event loop either.
 		documentEtags.replace(getPath(GenerationHosting.HEAD_DOCUMENT_KEY), getPath(GenerationHosting.JOURNAL_KEY));
+		// Player Exclude: revoke the download secrets of excluded players before the host answers its first request
+		PlayerExcludeList.revokeSecrets(serverConfig);
 
 		ModpackConnectionMode connectionMode = serverConfig.connectionMode;
 		if (serverConfig.disableInternalTLS)

@@ -12,6 +12,7 @@ import net.minecraft.server.permissions.PermissionLevel;
 import pl.skidam.automodpack.client.ui.versioned.VersionedCommandSource;
 import pl.skidam.automodpack.client.ui.versioned.VersionedText;
 import pl.skidam.automodpack_core.auth.DnsPinResolver;
+import pl.skidam.automodpack_core.auth.PlayerExcludeList;
 import pl.skidam.automodpack_core.auth.ProvisioningSecretStore;
 import pl.skidam.automodpack_core.auth.ServerAddressPin;
 import pl.skidam.automodpack_core.config.BootstrapConfig;
@@ -459,6 +460,8 @@ public class Commands {
 				send(context, "Error while reloading config file!", ChatFormatting.RED, true);
 				return;
 			}
+			// Player Exclude: newly excluded players lose their download secrets right away, not at the next host start
+			PlayerExcludeList.revokeSecrets(reloaded.get().config());
 			send(context, "AutoModpack server config reloaded!", ChatFormatting.GREEN, true);
 			if (reloaded.get().connectionSettingsChanged())
 				send(context, "Connection settings changed. Run /automodpack host restart to apply them.", ChatFormatting.YELLOW, false);
