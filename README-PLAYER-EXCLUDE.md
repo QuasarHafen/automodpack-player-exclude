@@ -3,7 +3,7 @@
 Dieser Fork von [AutoModpack](https://github.com/Skidamek/AutoModpack) (Skidamek und Mitwirkende, LGPL-3.0) ergänzt genau eine Funktion: **Player Exclude**. Spieler, deren UUID in einer Liste steht, bekommen beim Join **kein Modpack**: keinen Download, keine Synchronisierung und keinen Kick wegen fehlendem AutoModpack. Für alle anderen Spieler verhält sich der Server **exakt wie das Original**.
 
 Fork-Repository: https://github.com/QuasarHafen/automodpack-player-exclude
-Upstream-Basis: `Skidamek/AutoModpack` `main` @ `ad3261aab5d390a776c81862f18f8dad34717776` (AutoModpack `5.0.0-rc.7`)
+Upstream-Basis: `Skidamek/AutoModpack` `main` @ `ad3261aab5d390a776c81862f18f8dad34717776` (Versionsnummer `5.0.0-rc.7`, aber Protokollstand **nach** dem Release `v5.0.0-rc.7`)
 Fork-Stand: `5.0.0-rc.7+player-exclude.1`
 
 ## Unterschied zum Original
@@ -13,9 +13,11 @@ Fork-Stand: `5.0.0-rc.7+player-exclude.1`
 | Spieler auf der Ausschlussliste | wie alle anderen | kein CONNECT-Login-Query, kein Download-Secret, kein Sync, kein Kick wegen fehlendem AutoModpack |
 | Alle anderen Spieler | – | unverändert |
 | Whitelist, Bans, Online-Mode/Proxy, Fabric-Registry-Sync, Zertifikate, Secrets-Prüfung | – | unverändert |
-| Client | – | braucht **keinen** Fork, das originale AutoModpack reicht |
+| Client | – | braucht **denselben Protokollstand** wie der Server. Das Modrinth-Release `5.0.0-rc.7` reicht für **diesen** Branch **nicht** (siehe unten) |
 
-Geändert sind nur Serverteile. Clients mit dem **originalen** AutoModpack funktionieren mit einem Fork-Server ganz normal. Mod-ID (`automodpack_mod`) und Mod-Version (`5.0.0-rc.7`) sind absichtlich gleich wie im Original, weil Clients die Server-Version exakt vergleichen und auf Modrinth nachschlagen (`JoinVersionPolicy`, `SelfUpdater`). Ein Versionszusatz würde jeden normalen Client ins Leere schicken. Den Fork erkennt man an der Mod-Beschreibung und an den Log-Zeilen `Player Exclude: …`.
+> **Wichtig – Client-Kompatibilität:** Dieser Branch basiert auf Upstream-`main` @ `ad3261aa`, 257 Commits **nach** dem Release `v5.0.0-rc.7` (`2d310dd8`). Seit `92c3e887` nutzt der Login das neue Paket `automodpack:connect` mit `WIRE_CONTRACT_VERSION`. Clients mit dem Modrinth-Release `5.0.0-rc.7` kennen es nicht. Der Server fällt dann auf den alten Handshake zurück und kickt sie mit `AutoModpack version mismatch. This server runs 5.0.0-rc.7 …` (Test M1). Upstream-`ad3261aa` ohne Fork verhält sich genauso. Für Server, deren Spieler das Modrinth-rc.7 nutzen, ist der Branch `feature/player-exclude-rc7` gedacht.
+
+Geändert sind nur Serverteile. Clients brauchen ein AutoModpack mit demselben Login-Protokoll wie der Server, also einen Build vom selben Upstream-Stand, zum Beispiel diesen Fork. Mod-ID (`automodpack_mod`) und Mod-Version (`5.0.0-rc.7`) sind absichtlich gleich wie im Original, weil Clients die Server-Version exakt vergleichen und auf Modrinth nachschlagen (`JoinVersionPolicy`, `SelfUpdater`). Ein Versionszusatz würde jeden normalen Client ins Leere schicken. Den Fork erkennt man an der Mod-Beschreibung und an den Log-Zeilen `Player Exclude: …`.
 
 ## Unterstützte Versionen
 
@@ -30,7 +32,7 @@ Andere Targets aus dem Upstream-Repo enthalten den Code ebenfalls, geprüft ist 
 
 ## Installation
 
-Nur auf dem **Server**: Das AutoModpack-Jar in `mods/` durch das Fork-Jar ersetzen. Clients behalten ihr AutoModpack. Das ist für Spieler auf der Liste genauso unkritisch wie für alle anderen.
+Auf dem **Server**: Das AutoModpack-Jar in `mods/` durch das Fork-Jar ersetzen. **Clients** brauchen ein AutoModpack mit demselben Login-Protokoll (siehe „Client-Kompatibilität“ oben). Clients mit dem Modrinth-Release `5.0.0-rc.7` werden von diesem Branch gekickt.
 
 ## Konfiguration
 
