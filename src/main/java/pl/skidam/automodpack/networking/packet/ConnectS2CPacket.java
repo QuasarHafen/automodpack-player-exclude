@@ -27,6 +27,7 @@ import pl.skidam.automodpack.networking.content.HandshakePacket;
 import pl.skidam.automodpack.networking.content.LoginUpdateResponse;
 import pl.skidam.automodpack.networking.server.ModdedClientFlag;
 import pl.skidam.automodpack.networking.server.ServerLoginNetworkAddon;
+import pl.skidam.automodpack_core.auth.PlayerExcludeList;
 import pl.skidam.automodpack_core.auth.Secrets;
 import pl.skidam.automodpack_core.auth.SecretsStore;
 import pl.skidam.automodpack_core.config.ConfigUtils;
@@ -80,6 +81,11 @@ public class ConnectS2CPacket {
 									return;
 								}
 								try {
+									// Player Exclude: an excluded player gets no CONNECT query, so no download secret, no sync and no kick
+									// for a missing AutoModpack (the one intended exception to require-modpack). Whitelist and bans were
+									// checked above; the login continues as vanilla, so registry sync still rejects incompatible clients.
+									if (PlayerExcludeList.skipSync(GameHelpers.getPlayerUUID(profile), playerName))
+										return;
 									sendConnect(handler, server, addon, profile, playerName);
 								} catch (Exception e) {
 									LOGGER.error("Failed to build AutoModpack connect packet", e);

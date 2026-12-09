@@ -12,6 +12,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import pl.skidam.automodpack_core.auth.ConnectionJsons;
+import pl.skidam.automodpack_core.auth.PlayerExcludeList;
 import pl.skidam.automodpack_core.client.BootstrapConfig;
 import pl.skidam.automodpack_core.config.ConfigUtils;
 import pl.skidam.automodpack_core.config.ServerConfigStore;
@@ -319,6 +320,8 @@ public final class HostCommands {
 			presenter.line("Error while reloading config file!", ReplySink.Tone.RED, true);
 			return FAILURE;
 		}
+		// Player Exclude: revoke the download secrets of newly excluded players right away, not at their next join
+		PlayerExcludeList.revokeSecrets(reloaded.get().config());
 		presenter.line("AutoModpack server config reloaded!", ReplySink.Tone.GREEN, true);
 		if (reloaded.get().connectionSettingsChanged()) {
 			presenter.line(

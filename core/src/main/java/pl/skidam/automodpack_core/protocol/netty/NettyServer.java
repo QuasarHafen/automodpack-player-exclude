@@ -42,6 +42,7 @@ import io.netty.handler.timeout.IdleStateHandler;
 import io.netty.handler.traffic.GlobalTrafficShapingHandler;
 import io.netty.util.AttributeKey;
 
+import pl.skidam.automodpack_core.auth.PlayerExcludeList;
 import pl.skidam.automodpack_core.auth.SecretsStore;
 import pl.skidam.automodpack_core.config.ServerConfigJsons;
 import pl.skidam.automodpack_core.config.ServerConfigStore;
@@ -252,6 +253,8 @@ public class NettyServer {
 		}
 		// The event loop validates secrets against an in-memory snapshot; this keeps it current off the event loop.
 		SecretsStore.start();
+		// Player Exclude: revoke the download secrets of excluded players before the host answers its first request
+		PlayerExcludeList.revokeSecrets(config);
 
 		ModpackConnectionMode connectionMode = config.connectionMode;
 		if (config.disableInternalTLS) {
