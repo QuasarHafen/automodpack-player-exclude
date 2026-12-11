@@ -15,7 +15,7 @@ Fork-Stand: `5.0.0-rc.7+player-exclude-rc7.1`
 | Spieler auf der Ausschlussliste | wie alle anderen | keine `automodpack:handshake`-Abfrage, kein `DATA`-Paket, kein Download-Secret, kein Sync, keine Versions-Synchronisierung des Clients, kein Kick wegen fehlendem AutoModpack, kein Chat-Hinweis (`nag`) |
 | Alle anderen Spieler | – | unverändert |
 | Whitelist, Bans, Online-Mode/Proxy, Fabric-Registry-Sync, Zertifikate, Secrets-Prüfung | – | unverändert |
-| Client | – | **Ziel:** das originale Modrinth-AutoModpack `5.0.0-rc.7` reicht, weil Login-Protokoll und Versionsnummer gleich sind. **Noch ungeprüft**, der Nachweis ist Test M1. |
+| Client | – | Das originale Modrinth-AutoModpack `5.0.0-rc.7` reicht, weil Login-Protokoll und Versionsnummer gleich sind. **Geprüft** mit Test M1: Angebot, Download, Neustart und Join funktionieren (Fork-Jar `beebb560`, SHA-256 `42b664bd…`). |
 
 Mod-ID (`automodpack_mod`) und Mod-Version (`5.0.0-rc.7`) sind absichtlich gleich wie im Original. Der Server vergleicht die AutoModpack-Version des Clients exakt (`HandshakeS2CPacket`), und Clients schlagen die Server-Version auf Modrinth nach (`HandshakeC2SPacket.updateIfNeededMod`). Den Fork erkennt man an der Mod-Beschreibung und an den Log-Zeilen `Player Exclude: …`.
 
@@ -31,7 +31,46 @@ Andere Targets aus dem Upstream-Repo enthalten den Code ebenfalls, geprüft ist 
 
 ## Installation
 
-Auf dem **Server**: Das AutoModpack-Jar in `mods/` durch das Fork-Jar ersetzen. Clients behalten das Modrinth-AutoModpack `5.0.0-rc.7` (siehe Tabelle, Nachweis durch M1).
+Auf dem **Server**: Das AutoModpack-Jar in `mods/` durch das Fork-Jar ersetzen. Clients behalten das Modrinth-AutoModpack `5.0.0-rc.7` (geprüft mit M1). Das Fork-Jar enthält nur das Target `26.3-fabric`, der Server muss also Minecraft 26.3 mit Fabric sein.
+
+### Anleitung für einen bestehenden rc.7-Server (zum Beispiel Kriese SMP)
+
+**Vorher**
+
+1. Server stoppen.
+2. Backup anlegen: den ganzen Ordner `automodpack/` (`server.conf`, `credentials/`, `server/`, `host-modpack/`) und das bisherige AutoModpack-Jar aus `mods/`.
+3. Prüfen, dass `hackEarlySend = true` in `config/FabricProxy-Lite.toml` steht (hinter Velocity, siehe unten).
+
+**Jar tauschen**
+
+4. Das Modrinth-Jar `automodpack-5.0.0-rc.7.jar` aus `mods/` entfernen und das Fork-Jar hineinlegen. Es darf **nur ein** AutoModpack-Jar in `mods/` liegen. Der Dateiname ist Fabric egal, zum Beispiel `automodpack-5.0.0-rc.7+player-exclude-rc7.1.jar`.
+
+**Beim ersten Start**
+
+5. rc.7 liest die bestehende `server.conf` und ergänzt am Ende `player-exclude-uuids: []` samt Kommentar. Im Log steht `Updated server.conf to the current config shape`. Alle übrigen Werte bleiben, auch die Host-Einstellungen (`connection-mode`, `bind-port`, `advertised-endpoint-*`).
+6. `server/` (Modpack-ID und Generationen), `credentials/` (Zertifikat, Fingerprint, Secrets) und `host-modpack/` werden weiterverwendet. Clients sehen dasselbe Pack und denselben Fingerprint.
+7. Mit leerer Liste verhält sich der Server wie das Original, und es erscheinen keine `Player Exclude:`-Zeilen im Log.
+
+**Spieler ausschließen**
+
+8. UUIDs in `player-exclude-uuids` eintragen (Namen als Kommentarzeile darüber), dann `/automodpack config reload`. Im Log stehen `Player Exclude: N excluded player(s); their download secrets are revoked` und beim Join `Player Exclude: skipping modpack sync for <Name> (<UUID>)`.
+
+**Rückweg zum Original**
+
+9. Server stoppen, das Fork-Jar aus `mods/` entfernen und das Modrinth-Jar wieder hineinlegen.
+10. Die Zeile `player-exclude-uuids: …` darf stehen bleiben. Das Original meldet sie beim Start nur als `server.conf: unknown keys ignored: player-exclude-uuids` (`ReconfConfigs.readConf`). Zum Aufräumen die Zeile samt Kommentar löschen.
+11. Sonst ändert der Fork keine Dateiformate. Widerrufene Secrets vergibt der Server beim nächsten Join neu. Das Backup aus Schritt 2 ist nur für den Notfall gedacht.
+
+### Clients, die jemals das Fork-Jar der alten Basis hatten
+
+Wer das Jar von `feature/player-exclude` (Basis `ad3261aa`) im Client hatte, dessen Instanz wurde dauerhaft in das neuere Format überführt. Danach scheitert das Modrinth-rc.7 mit `Instance tree is missing: …` oder `GroupValidationException: Group catalogue is empty`. Abhilfe: Minecraft schließen und in **dieser Instanz** die folgenden Dateien **beiseitelegen**, also umbenennen statt löschen:
+
+- `automodpack\client\state-history` (Instanz-Zeitleiste, von der Basis umgebaut; `ClientStateJournal.migrateRc7` löscht `trees\`)
+- `automodpack\client\history` (gespiegelte Kopf-Dokumente, im Schema der Basis)
+- `automodpack\client\host-validators.json`
+- `automodpack\client.toml`. Falls eigene Einstellungen nötig sind: die von rc.7 neu angelegte `client.conf` beiseitelegen und `client.conf.backup` zurück in `client.conf` umbenennen.
+
+Den gemeinsamen Ordner `%LOCALAPPDATA%\automodpack\data` **nicht** verschieben. Darin liegen die Pack-Dateien aller Instanzen. Die Basis hat dort nur Caches gelöscht, die rc.7 neu aufbaut.
 
 ## Konfiguration
 
@@ -105,6 +144,7 @@ Player Exclude: skipping modpack sync for <Name> (<UUID>)
 
 - **Es gibt keinen vollständigen Mod-Abgleich.** Fabric prüft nicht allgemein auf „gleiche Mod-Liste, gleiche Versionen“. Sicher abgelehnt werden nur Clients, denen Registry-Einträge fehlen, also Blöcke, Items oder Biome (Fabric-Registry-Sync). Abweichende Mod-Versionen oder fehlende reine Logik- oder Client-Mods können zu Desyncs oder Fehlern im Spiel führen. Dafür ist der ausgeschlossene Spieler selbst verantwortlich.
 - Hinter Velocity mit FabricProxy-Lite funktioniert der Ausschluss nur mit `hackEarlySend = true` (siehe oben).
+- **Der Sync funktioniert nur beim ersten Login über Velocity, nicht beim Serverwechsel mit `/server`.** Beim Wechsel erreicht die Login-Abfrage von AutoModpack den Client nicht, und AutoModpack kickt. Das ist Upstream-Verhalten von rc.7 und hat mit dem Fork nichts zu tun. Beobachtet auf dem Testserver. Spieler sollten den Server mit dem Pack direkt als ersten Server betreten.
 - **AutoModpackVelocity 0.2.0-beta** liest und schreibt im `automodpack:data`-Paket die Felder `port`, `address` und `requiresMagic`. rc.7 nutzt `endpointHost` und `endpointPort`, und Gson ignoriert unbekannte Felder. Das Plugin ändert den Endpoint für rc.7 also nicht. Stelle `advertised-endpoint-host`/`-port` so ein, dass Clients den Host direkt erreichen.
 
 ## Bauen
